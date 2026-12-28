@@ -1,0 +1,52 @@
+{
+  "name": "@aniketchopade/formsignal",
+  "version": "0.6.0",
+  "description": "Embeddable script that tells people from bots by how a form is filled in. No dependencies, no cookies, no server.",
+  "keywords": [
+    "bot-detection",
+    "form",
+    "behaviour",
+    "automation",
+    "angular"
+  ],
+  "license": "UNLICENSED",
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted"
+  },
+  "main": "./formsignal.js",
+  "module": "./formsignal.mjs",
+  "types": "./index.d.ts",
+  "unpkg": "./formsignal.js",
+  "jsdelivr": "./formsignal.js",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./formsignal.mjs",
+      "default": "./formsignal.js"
+    },
+    "./formsignal.js": "./formsignal.js",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": [
+    "./formsignal.js"
+  ],
+  "files": [
+    "formsignal.js",
+    "formsignal.mjs",
+    "index.d.ts",
+    "angular-setup.md"
+  ],
+  "scripts": {
+    "build": "node build.js",
+    "prepack": "node build.js",
+    "test": "node test/scoring.test.js && node test/device.test.js && node test/browsers.test.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aniketchopade/formsignal.git"
+  },
+  "devDependencies": {
+    "playwright": "^1.63.0"
+  }
+}

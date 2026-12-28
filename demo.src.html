@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FormSignal demo</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:860px;margin:40px auto;padding:0 20px;color:#1c2430;background:#fff}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:40px}
+label{display:block;margin:0 0 14px}input{display:block;box-sizing:border-box;width:100%;padding:9px;font:inherit;border:1px solid #8a94a3;border-radius:5px}
+button{font:inherit;padding:9px 18px;border:0;border-radius:5px;background:#1f5fbf;color:#fff;cursor:pointer}
+#score{font-size:44px;font-weight:650;line-height:1.1;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:14px}td{padding:3px 0;border-bottom:1px solid #e3e7ec}#d td{vertical-align:top}#d td+td{overflow-wrap:anywhere;padding-left:24px}td+td{text-align:right;font-variant-numeric:tabular-nums}
+</style></head><body>
+<h1>FormSignal demo</h1>
+<p>Fill in the form with made-up details. The score updates as you go. Low means signs of automation. High means nothing suspicious was seen, not proof of a human. Nothing leaves this page.</p>
+<main><form id="f"><label>Name<input name="name" autocomplete="off"></label><label>Email<input name="email" autocomplete="off"></label><label>City<input name="city" autocomplete="off"></label><button>Submit</button><p id="done" role="status"></p></form>
+<section><div id="score">–</div><p><b id="verdict"></b><br><span id="reasons"></span></p><table id="t"></table></section></main>
+<h2>Device details</h2>
+<p>Collected only when the device option is on. This is what it can read here.</p>
+<table id="d"></table>
+<script>
+window.FormSignalConfig={device:true,terminal:'demo-till-1',onResult:function(r){document.getElementById('done').textContent='At submit: '+r.verdict+', score '+r.score;}};
+</script>
+<script>/*FORMSIGNAL*/</script>
+<script>
+document.getElementById('f').addEventListener('submit',function(e){e.preventDefault();});
+setInterval(function(){
+  var r=FormSignal.getResult(),t=document.getElementById('t');if(!r)return;
+  document.getElementById('score').textContent=r.score.toFixed(2);
+  document.getElementById('verdict').textContent=r.verdict.replace(/_/g,' ');
+  document.getElementById('reasons').textContent=r.reasons.length?'Flags: '+r.reasons.join(', ').replace(/_/g,' '):'No flags';
+  t.textContent='';
+  var rows=Object.assign({openedIn:r.openedIn&&r.openedIn.replace(/_/g,' '),behaviourScore:r.behaviourScore,environmentScore:r.environmentScore},r.features);
+  Object.keys(rows).forEach(function(k){var tr=t.insertRow();tr.insertCell().textContent=k.replace(/([A-Z])/g,' $1').toLowerCase();tr.insertCell().textContent=rows[k]===null?'–':rows[k];});
+},300);
+FormSignal.getDevice().then(function(d){
+  var t=document.getElementById('d');
+  (function walk(o,path){Object.keys(o).forEach(function(k){
+    var v=o[k],name=path+k.replace(/([A-Z])/g,' $1').toLowerCase();
+    if(v&&typeof v==='object'&&!Array.isArray(v))return walk(v,name+' / ');
+    var tr=t.insertRow();tr.insertCell().textContent=name;
+    tr.insertCell().textContent=v===null?'not available':Array.isArray(v)?(v.map(function(i){return typeof i==='object'?JSON.stringify(i):i;}).join(', ')||'none'):v;
+  });})(d,'');
+});
+</script></body></html>
